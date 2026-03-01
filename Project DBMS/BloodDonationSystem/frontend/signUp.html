@@ -1,0 +1,254 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CrimsonCore – Hospital Sign Up</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gradient-to-br from-red-50 to-red-100 font-sans">
+
+  <header class="bg-gradient-to-r from-red-800 to-red-700 text-white text-center py-6">
+    <div class="flex items-center justify-center space-x-2">
+      <img src="logo.jpg" alt="Logo" class="h-10" />
+      <h1 class="text-2xl font-bold">CrimsonCore Hospital Sign Up</h1>
+    </div>
+  </header>
+
+
+  <div class="max-w-xl mx-auto bg-white shadow-md p-6 mt-8 rounded-lg border-l-4 border-red-700">
+    <h2 class="text-xl font-semibold text-center mb-4">Register Hospital</h2>
+    <form id="signupForm" class="space-y-4">
+      <div class="space-y-3">
+        <h3 class="font-semibold text-red-700">Hospital Details</h3>
+
+        <input type="text" id="hospitalName" placeholder="Hospital Name" class="w-full px-3 py-2 border rounded"
+          required />
+
+        <select id="branch" class="w-full px-3 py-2 border rounded" required>
+          <option value="" disabled selected>Loading branches...</option>
+        </select>
+
+        <input type="tel" id="hospitalPhone" placeholder="Contact (Phone)" class="w-full px-3 py-2 border rounded"
+          required />
+
+        <input type="email" id="hospitalEmail" placeholder="Email" class="w-full px-3 py-2 border rounded" required />
+
+        <label class="inline-flex items-center">
+          <input type="checkbox" id="bloodBankPresence" class="mr-2" />
+          Blood Bank Presence
+        </label>
+      </div>
+
+      <button type="submit" class="bg-red-700 hover:bg-red-800 text-white font-semibold px-4 py-2 rounded w-full mt-4">
+        Sign Up
+      </button>
+    </form>
+  </div>
+
+
+  <script>
+    async function loadBranches() {
+      const branchSelect = document.getElementById("branch");
+      console.log("Starting branch loading..."); // [1]
+
+      try {
+        console.log("Making request to /api/branchRoutes..."); // [2]
+        const res = await fetch("http://localhost:5000/api/branches");
+
+
+        console.log("Response status:", res.status); // [3]
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        const data = await res.json();
+        console.log("Received data:", data); // [4]
+
+        if (!data || data.length === 0) {
+          console.warn("No branches received");
+          branchSelect.innerHTML = `<option value="">No branches available</option>`;
+          return;
+        }
+
+        branchSelect.innerHTML = `<option value="" disabled selected>Select Branch</option>`;
+        data.forEach((branch) => {
+          const option = document.createElement("option");
+          option.value = branch.branch_id;
+          option.textContent = `Branch ${branch.branch_id}`; // Display ID as text
+          option.classList.add("text-black-700");
+          branchSelect.appendChild(option);
+        });
+        console.log("Branches loaded successfully");
+      } catch (err) {
+        branchSelect.innerHTML = `
+      <option value="" disabled selected>
+        Error: ${err.message}
+      </option>
+    `;
+      }
+    }
+    loadBranches();
+
+    document
+      .getElementById("signupForm")
+      .addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const data = {
+          name: document.getElementById("hospitalName").value.trim(),
+          branch_id: document.getElementById("branch").value,
+          contact: document.getElementById("hospitalPhone").value.trim(),
+          email: document.getElementById("hospitalEmail").value.trim(),
+          bloodbank_presence:
+            document.getElementById("bloodBankPresence").checked,
+        };
+
+        try {
+          const res = await fetch("/api/hospitals/signup", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(data),
+          });
+
+          const result = await res.json();
+
+          if (res.ok) {
+            alert("Hospital registered successfully!");
+            window.location.href = "login.html";
+          } else {
+            alert(result.error || "Signup failed. Try again.");
+          }
+        } catch (err) {
+          alert("Server error. Please try again later.");
+          console.error("Signup error:", err);
+        }
+      });
+  </script>
+</body>
+
+</html> -->
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CrimsonCore – Hospital Sign Up</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gradient-to-br from-red-50 to-red-100 font-sans">
+  <!-- Header -->
+  <header class="bg-gradient-to-r from-red-800 to-red-700 text-white text-center py-6">
+    <div class="flex items-center justify-center space-x-2">
+      <img src="logo.jpg" alt="Logo" class="h-10" />
+      <h1 class="text-2xl font-bold">CrimsonCore Hospital Sign Up</h1>
+    </div>
+  </header>
+
+  <!-- Form Container -->
+  <div class="max-w-xl mx-auto bg-white shadow-md p-6 mt-8 rounded-lg border-l-4 border-red-700">
+    <h2 class="text-xl font-semibold text-center mb-4">Register Hospital</h2>
+    <form id="signupForm" class="space-y-4">
+      <div class="space-y-3">
+        <h3 class="font-semibold text-red-700">Hospital Details</h3>
+
+        <input type="text" id="hospitalName" placeholder="Hospital Name" class="w-full px-3 py-2 border rounded"
+          required />
+
+        <select id="branch" class="w-full px-3 py-2 border rounded" required>
+          <option value="" disabled selected>Loading branches...</option>
+        </select>
+
+        <input type="tel" id="hospitalPhone" placeholder="Contact (Phone)" class="w-full px-3 py-2 border rounded"
+          required />
+
+        <input type="email" id="hospitalEmail" placeholder="Email" class="w-full px-3 py-2 border rounded" required />
+
+        <label class="inline-flex items-center">
+          <input type="checkbox" id="bloodBankPresence" class="mr-2" />
+          Blood Bank Presence
+        </label>
+      </div>
+
+      <button type="submit"
+        class="bg-red-700 hover:bg-red-800 text-white font-semibold px-4 py-2 rounded w-full mt-4">
+        Sign Up
+      </button>
+    </form>
+  </div>
+
+  <!-- JavaScript -->
+  <script>
+    async function loadBranches() {
+      const branchSelect = document.getElementById("branch");
+      try {
+        const res = await fetch("http://localhost:5000/api/branches");
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+
+        if (!data || data.length === 0) {
+          branchSelect.innerHTML = `<option value="">No branches available</option>`;
+          return;
+        }
+
+        branchSelect.innerHTML = `<option value="" disabled selected>Select Branch</option>`;
+        data.forEach((branch) => {
+          const option = document.createElement("option");
+          option.value = branch.branch_id;
+          option.textContent = `Branch ${branch.branch_id}`;
+          branchSelect.appendChild(option);
+        });
+      } catch (err) {
+        console.error("Branch loading error:", err);
+        branchSelect.innerHTML = `<option value="" disabled selected>Error loading branches</option>`;
+      }
+    }
+
+    loadBranches();
+
+    document.getElementById("signupForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const data = {
+        name: document.getElementById("hospitalName").value.trim(),
+        branch_id: parseInt(document.getElementById("branch").value),
+        contact: document.getElementById("hospitalPhone").value.trim(),
+        email: document.getElementById("hospitalEmail").value.trim(),
+        bloodbank_presence: document.getElementById("bloodBankPresence").checked,
+      };
+
+      console.log("Sending hospital signup data:", data); // 👈 Debug info
+
+      try {
+        const res = await fetch("http://localhost:5000/api/hospitals/signup", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(data),
+        });
+
+        const result = await res.json();
+        console.log("Server response:", result); // 👈 Debug info
+
+        if (res.ok) {
+          alert("Hospital registered successfully!");
+          window.location.href = "login.html";
+        } else {
+          alert(result.error || "Signup failed. Try again.");
+        }
+      } catch (err) {
+        console.error("Signup fetch error:", err); // 👈 Debug info
+        alert("Server error. Please try again later.");
+      }
+    });
+  </script>
+</body>
+
+</html>

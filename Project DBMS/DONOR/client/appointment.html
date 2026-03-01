@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Book Appointment</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="bg-red-50 min-h-screen flex flex-col">
+    <header
+      class="bg-gradient-to-r from-red-900 to-red-700 text-white flex items-center px-6 py-6"
+    >
+      <img
+        src="logo.jpg"
+        alt="Logo"
+        class="w-12 h-12 rounded-full mr-4 shadow-lg object-cover"
+      />
+      <h3 class="text-2xl font-bold tracking-tight mb-0">Donor Dashboard</h3>
+    </header>
+    <nav class="bg-white shadow flex justify-between items-center px-6 py-3">
+      <a
+        href="index.html"
+        class="text-red-700 font-bold text-lg hover:underline"
+        >Home</a
+      >
+      <a
+        href="logout.html"
+        class="text-red-700 font-semibold px-4 py-2 rounded-lg border border-red-500 hover:bg-red-50 transition"
+        >Logout</a
+      >
+    </nav>
+    <main class="container mx-auto px-4 my-10 flex-1">
+      <div
+        class="max-w-xl mx-auto bg-white rounded-2xl shadow-lg p-8 border-l-4 border-red-700"
+      >
+        <h4 class="mb-6 text-2xl font-bold text-red-700 text-center">
+          Book an Appointment
+        </h4>
+        <form id="appointmentForm" class="space-y-4">
+          <div>
+            <label
+              for="fullName"
+              class="block text-sm font-medium text-gray-700"
+              >Full Name</label
+            >
+            <input
+              type="text"
+              id="fullName"
+              name="full_name"
+              class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:ring-red-500 focus:border-red-500"
+              required
+            />
+          </div>
+          <div>
+            <label for="email" class="block text-sm font-medium text-gray-700"
+              >Email Address</label
+            >
+            <input
+              type="email"
+              id="email"
+              name="email"
+              class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:ring-red-500 focus:border-red-500"
+              required
+            />
+          </div>
+          <div>
+            <label
+              for="contactNumber"
+              class="block text-sm font-medium text-gray-700"
+              >Contact Number</label
+            >
+            <input
+              type="tel"
+              id="contactNumber"
+              name="contact_number"
+              class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:ring-red-500 focus:border-red-500"
+              required
+            />
+          </div>
+          <div>
+            <label
+              for="bloodGroup"
+              class="block text-sm font-medium text-gray-700"
+              >Blood Group</label
+            >
+            <input
+              type="text"
+              id="bloodGroup"
+              name="blood_group"
+              class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:ring-red-500 focus:border-red-500"
+              required
+            />
+          </div>
+          <div>
+            <label for="weight" class="block text-sm font-medium text-gray-700"
+              >Weight (kg)</label
+            >
+            <input
+              type="number"
+              id="weight"
+              name="weight"
+              class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:ring-red-500 focus:border-red-500"
+              required
+            />
+          </div>
+          <div>
+            <label
+              for="volume_ml"
+              class="block text-sm font-medium text-gray-700"
+              >Volume to Donate (ml)</label
+            >
+            <input
+              type="number"
+              id="volume_ml"
+              name="volume_ml"
+              min="350"
+              max="500"
+              class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:ring-red-500 focus:border-red-500"
+              required
+            />
+            <span class="text-xs text-gray-400">Safe range: 350–500 ml</span>
+          </div>
+          <div>
+            <label
+              for="appointmentDate"
+              class="block text-sm font-medium text-gray-700"
+              >Preferred Date</label
+            >
+            <input
+              type="date"
+              id="appointmentDate"
+              name="appointment_date"
+              class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:ring-red-500 focus:border-red-500"
+              required
+            />
+          </div>
+          <div>
+            <label
+              for="location"
+              class="block text-sm font-medium text-gray-700"
+              >Hospital / Location</label
+            >
+            <select
+              id="location"
+              name="hospital"
+              class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:ring-red-500 focus:border-red-500"
+              required
+            >
+              <option value="" disabled selected>Loading hospitals...</option>
+            </select>
+          </div>
+          <div>
+            <label
+              for="donationType"
+              class="block text-sm font-medium text-gray-700"
+              >Donation Type</label
+            >
+            <select
+              id="donationType"
+              name="donation_type"
+              class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:ring-red-500 focus:border-red-500"
+              required
+            >
+              <option value="" disabled selected>Select type</option>
+              <option value="Whole Blood">Whole Blood</option>
+              <option value="Platelets">Platelets</option>
+              <option value="Plasma">Plasma</option>
+            </select>
+          </div>
+          <button
+            type="submit"
+            class="w-full py-3 bg-red-600 hover:bg-red-700 text-white font-bold rounded-lg shadow-md transition"
+          >
+            Submit
+          </button>
+        </form>
+        <div
+          id="successMsg"
+          class="hidden mt-6 text-green-600 text-center font-semibold"
+        ></div>
+      </div>
+    </main>
+    <script>
+      // Load hospitals from backend and populate the dropdown
+      async function loadHospitals() {
+        const select = document.getElementById("location");
+        try {
+          const res = await fetch("/api/hospitals");
+          const hospitals = await res.json();
+
+          if (hospitals.length === 0) {
+            select.innerHTML = `<option disabled>No hospitals available</option>`;
+            return;
+          }
+
+          select.innerHTML = `<option value="" disabled selected>Select a hospital</option>`;
+          hospitals.forEach((hospital) => {
+            const option = document.createElement("option");
+            option.value = hospital.name;
+            option.textContent = hospital.name;
+            select.appendChild(option);
+          });
+        } catch (err) {
+          console.error("Error loading hospitals:", err);
+          select.innerHTML = `<option disabled>Error loading hospitals</option>`;
+        }
+      }
+      // Try to get email from localStorage (set after login)
+      let userEmail = localStorage.getItem("userEmail");
+      let userApproved = false;
+      async function autofillForm(email) {
+        if (!email) return;
+        const res = await fetch(
+          `/api/appointment-info?email=${encodeURIComponent(email)}`
+        );
+        if (res.ok) {
+          const data = await res.json();
+          document.getElementById("fullName").value = data.name || "";
+          document.getElementById("email").value = data.email || "";
+          document.getElementById("contactNumber").value =
+            data.contact_number || "";
+          document.getElementById("bloodGroup").value = data.blood_group || "";
+          document.getElementById("weight").value = data.weight || "";
+          document.getElementById("donationType").value =
+            data.donation_type || "";
+          userApproved = data.approved === "approved";
+          if (!userApproved) {
+            document.getElementById("appointmentForm").style.display = "none";
+          }
+        }
+      }
+      loadHospitals();
+      if (userEmail) {
+        autofillForm(userEmail);
+      } else {
+        // If not found, prompt user
+        userEmail = prompt("Enter your email to autofill your info:");
+        if (userEmail) {
+          localStorage.setItem("userEmail", userEmail);
+          autofillForm(userEmail);
+        }
+      }
+      document
+        .getElementById("appointmentForm")
+        .addEventListener("submit", async function (e) {
+          if (!userApproved) {
+            e.preventDefault();
+            alert(
+              "You cannot book an appointment until all your blood tests are approved by admin."
+            );
+            return;
+          }
+          e.preventDefault();
+          const volume = parseInt(
+            document.getElementById("volume_ml").value,
+            10
+          );
+          if (volume < 350 || volume > 500) {
+            alert(
+              "Please enter a safe donation volume between 350 and 500 ml."
+            );
+            return;
+          }
+          const formData = new FormData(this);
+          const data = Object.fromEntries(formData.entries());
+          const hospitalId = document.getElementById("location").value;
+
+          const res = await fetch("/api/appointments", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(data),
+          });
+          const result = await res.json();
+          const msgDiv = document.getElementById("successMsg");
+          if (
+            !res.ok &&
+            result.message &&
+            result.message.includes("blood tests")
+          ) {
+            msgDiv.textContent = result.message;
+            msgDiv.className = "text-red-600 font-bold my-4";
+            return;
+          }
+          if (res.ok) {
+            window.location.href = "donor_dashboard.html";
+          } else {
+            msgDiv.textContent = "Error booking appointment.";
+            msgDiv.classList.remove("hidden");
+            msgDiv.classList.add("text-red-600");
+          }
+        });
+    </script>
+  </body>
+</html>

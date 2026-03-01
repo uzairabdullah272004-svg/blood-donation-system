@@ -1,0 +1,140 @@
+<!-- transfers.html
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Transfer Records</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-red-50">
+  <header class="bg-red-700 text-white p-4 text-center text-xl">Transfer Records</header>
+  <main class="p-6">
+    <table class="min-w-full bg-white rounded shadow">
+      <thead class="bg-red-100">
+        <tr>
+          <th class="py-2 px-4">Transfer ID</th>
+          <th class="py-2 px-4">From</th>
+          <th class="py-2 px-4">To</th>
+          <th class="py-2 px-4">Blood Type</th>
+          <th class="py-2 px-4">Component</th>
+          <th class="py-2 px-4">Quantity</th>
+          <th class="py-2 px-4">Date</th>
+        </tr>
+      </thead>
+      <tbody id="transfer-table" class="divide-y"></tbody>
+    </table>
+  </main>
+  <script>
+    fetch('http://localhost:5000/api/transfers?hospital_id=1')
+      .then(res => res.json())
+      .then(data => {
+        const table = document.getElementById('transfer-table');
+        data.forEach(tx => {
+          table.innerHTML += `<tr>
+            <td class="py-2 px-4">${tx.id}</td>
+            <td class="py-2 px-4">${tx.from_hospital}</td>
+            <td class="py-2 px-4">${tx.to_hospital}</td>
+            <td class="py-2 px-4">${tx.blood_type}</td>
+            <td class="py-2 px-4">${tx.component}</td>
+            <td class="py-2 px-4">${tx.quantity}</td>
+            <td class="py-2 px-4">${tx.date}</td>
+          </tr>`;
+        });
+      });
+  </script>
+</body>
+
+</html> -->
+
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Transfer Records</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-red-50">
+  <header class="bg-red-700 text-white p-4 text-center text-xl">Transfer Records</header>
+  <main class="p-6">
+    <table class="min-w-full bg-white rounded shadow">
+      <thead class="bg-red-100">
+        <tr>
+          <th class="py-2 px-4">Transfer ID</th>
+          <th class="py-2 px-4">From</th>
+          <th class="py-2 px-4">To</th>
+          <th class="py-2 px-4">Blood Type</th>
+          <th class="py-2 px-4">Component</th>
+          <th class="py-2 px-4">Quantity</th>
+          <th class="py-2 px-4">Date</th>
+        </tr>
+      </thead>
+      <tbody id="transfer-table" class="divide-y"></tbody>
+    </table>
+
+    <div id="message" class="mt-4 text-center text-red-600"></div>
+  </main>
+
+  <script>
+    async function loadTransfers() {
+      const hospitalId = 1; // replace with dynamic logged-in hospital id if possible
+      const messageEl = document.getElementById("message");
+      const tableBody = document.getElementById("transfer-table");
+
+      try {
+        const response = await fetch(`http://localhost:5000/api/transfers?hospital_id=${hospitalId}`);
+
+        if (!response.ok) {
+          throw new Error(`HTTP error! Status: ${response.status}`);
+        }
+
+        const json = await response.json();
+
+        if (!json.success) {
+          throw new Error(json.error || "Failed to fetch transfer data");
+        }
+
+        const transfers = json.data;
+
+        if (!Array.isArray(transfers) || transfers.length === 0) {
+          messageEl.textContent = "No transfer records found.";
+          return;
+        }
+
+        // Clear table body first (important if you reload dynamically)
+        tableBody.innerHTML = "";
+
+        // Populate table rows
+        transfers.forEach(tx => {
+          const tr = document.createElement("tr");
+
+          tr.innerHTML = `
+            <td class="py-2 px-4">${tx.id}</td>
+            <td class="py-2 px-4">${tx.from_hospital}</td>
+            <td class="py-2 px-4">${tx.to_hospital}</td>
+            <td class="py-2 px-4">${tx.blood_type}</td>
+            <td class="py-2 px-4">${tx.component}</td>
+            <td class="py-2 px-4">${tx.quantity}</td>
+            <td class="py-2 px-4">${new Date(tx.date).toLocaleDateString()}</td>
+          `;
+
+          tableBody.appendChild(tr);
+        });
+      } catch (error) {
+        messageEl.textContent = "Error loading transfer records: " + error.message;
+        console.error(error);
+      }
+    }
+
+    // Load transfers on page load
+    document.addEventListener("DOMContentLoaded", loadTransfers);
+  </script>
+</body>
+
+</html>

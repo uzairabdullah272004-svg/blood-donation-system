@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Blood Inventory</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="bg-red-50 font-sans text-gray-800">
+    <header
+      class="bg-red-700 text-white p-4 text-center text-2xl font-semibold"
+    >
+      Hospital Inventory
+    </header>
+
+    <main class="p-6">
+      <div class="overflow-x-auto">
+        <table class="min-w-full table-auto bg-white rounded shadow-md">
+          <thead class="bg-red-100">
+            <tr>
+              <th class="text-left py-3 px-8">Blood Type</th>
+              <th class="text-left py-3 px-8">Component</th>
+              <th class="text-left py-3 px-8">Quantity (ml)</th>
+            </tr>
+          </thead>
+          <tbody id="inventory-table" class="divide-y divide-gray-200">
+            <!-- JS will populate this -->
+          </tbody>
+        </table>
+      </div>
+    </main>
+
+    <script>
+      async function loadInventory() {
+        try {
+          const res = await fetch(
+            "http://localhost:5000/api/inventory?hospital_id=1"
+          );
+          if (!res.ok) {
+            const errText = await res.text();
+            throw new Error(`Server error: ${errText}`);
+          }
+
+          const jsonResponse = await res.json();
+          console.log("Inventory API response:", jsonResponse);
+
+          const inventory = jsonResponse.inventory || jsonResponse;
+
+          const table = document.getElementById("inventory-table");
+          let rowsHTML = "";
+
+          inventory.forEach((item) => {
+            rowsHTML += `
+              <tr class="hover:bg-red-50 transition">
+                <td class="py-3 px-8">${item.blood_type}</td>
+                <td class="py-3 px-8">${
+                  item.component_type || item.component
+                }</td>
+                <td class="py-3 px-8">${item.total_volume || item.quantity}</td>
+              </tr>`;
+          });
+
+          table.innerHTML = rowsHTML;
+        } catch (err) {
+          console.error("Error loading inventory:", err);
+        }
+      }
+
+      loadInventory();
+    </script>
+  </body>
+</html>

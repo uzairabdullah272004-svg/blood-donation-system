@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Analytics</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  </head>
+  <body class="bg-red-50 min-h-screen px-4 py-6">
+    <header
+      class="bg-gradient-to-r from-red-900 to-red-700 text-white p-6 rounded-xl mb-8 flex justify-between items-center"
+    >
+      <h2 class="text-2xl font-bold">Admin Analytics Dashboard</h2>
+      <a
+        href="dashboard.html"
+        class="bg-white text-red-800 font-semibold px-4 py-2 rounded hover:bg-red-100"
+        >⬅ Back to Dashboard</a
+      >
+    </header>
+
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <!-- 📊 Branch Inventory -->
+      <div class="bg-white p-6 rounded-xl shadow">
+        <h3 class="text-xl font-bold text-red-700 mb-4 text-center">
+          Branch Inventory
+        </h3>
+        <canvas id="inventoryChart" height="200"></canvas>
+      </div>
+
+      <!-- 🏥 Hospitals per Branch -->
+      <div class="bg-white p-6 rounded-xl shadow">
+        <h3 class="text-xl font-bold text-red-700 mb-4 text-center">
+          Hospitals per Branch
+        </h3>
+        <canvas id="branchChart" height="200"></canvas>
+      </div>
+
+      <!-- 👥 Age Pie Chart -->
+      <div class="bg-white p-6 rounded-xl shadow">
+        <h3 class="text-xl font-bold text-red-700 mb-4 text-center">
+          Donor Age Distribution
+        </h3>
+        <canvas id="agePie" height="200"></canvas>
+      </div>
+
+      <!-- ⚖️ Weight Pie Chart -->
+      <div class="bg-white p-6 rounded-xl shadow">
+        <h3 class="text-xl font-bold text-red-700 mb-4 text-center">
+          Donor Weight Distribution
+        </h3>
+        <canvas id="weightPie" height="200"></canvas>
+      </div>
+    </section>
+
+    <script>
+      async function fetchData(url) {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("Failed to fetch");
+        return await res.json();
+      }
+
+      async function drawInventoryChart() {
+        const data = await fetchData("/api/analytics/branch-inventory");
+        const labels = [];
+        const values = [];
+
+        data.forEach((item) => {
+          labels.push(
+            `${item.branch}: ${item.blood_group} (${item.component})`
+          );
+          values.push(item.total_volume);
+        });
+
+        new Chart(document.getElementById("inventoryChart"), {
+          type: "bar",
+          data: {
+            labels,
+            datasets: [
+              {
+                label: "Volume (ml)",
+                data: values,
+                backgroundColor: "#ef4444",
+              },
+            ],
+          },
+        });
+      }
+
+      async function drawBranchChart() {
+        const data = await fetchData("/api/analytics/branch-hospitals");
+        const labels = data.map((d) => d.branch);
+        const counts = data.map((d) => d.hospital_count);
+
+        new Chart(document.getElementById("branchChart"), {
+          type: "bar",
+          data: {
+            labels,
+            datasets: [
+              {
+                label: "Hospitals",
+                data: counts,
+                backgroundColor: "#f97316",
+              },
+            ],
+          },
+        });
+      }
+
+      async function drawDonorPieCharts() {
+        const data = await fetchData("/api/analytics/donor-distribution");
+
+        new Chart(document.getElementById("agePie"), {
+          type: "pie",
+          data: {
+            labels: data.age.map((a) => a.age_range),
+            datasets: [
+              {
+                data: data.age.map((a) => a.count),
+                backgroundColor: [
+                  "#fecaca",
+                  "#fca5a5",
+                  "#f87171",
+                  "#ef4444",
+                  "#b91c1c",
+                ],
+              },
+            ],
+          },
+        });
+
+        new Chart(document.getElementById("weightPie"), {
+          type: "pie",
+          data: {
+            labels: data.weight.map((w) => w.weight_range),
+            datasets: [
+              {
+                data: data.weight.map((w) => w.count),
+                backgroundColor: ["#d1fae5", "#6ee7b7", "#34d399", "#10b981"],
+              },
+            ],
+          },
+        });
+      }
+
+      (async () => {
+        try {
+          await drawInventoryChart();
+          await drawBranchChart();
+          await drawDonorPieCharts();
+        } catch (err) {
+          console.error("Analytics fetch error:", err);
+        }
+      })();
+    </script>
+  </body>
+</html>

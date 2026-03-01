@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Enter Blood Test Results</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="bg-red-50 min-h-screen flex flex-col">
+    <header
+      class="bg-gradient-to-r from-red-900 to-red-700 text-white flex items-center px-6 py-6"
+    >
+      <img
+        src="logo.jpg"
+        alt="Logo"
+        class="w-12 h-12 rounded-full mr-4 shadow-lg object-cover"
+      />
+      <h3 class="text-2xl font-bold tracking-tight mb-0">
+        Admin: Blood Test Entry
+      </h3>
+    </header>
+    <main class="container mx-auto px-4 my-10 flex-1">
+      <div
+        class="max-w-xl mx-auto bg-white rounded-2xl shadow-lg p-8 border-l-4 border-red-700"
+      >
+        <h4 class="mb-6 text-2xl font-bold text-red-700 text-center">
+          Enter Blood Test Results
+        </h4>
+        <div
+          id="selectedUserInfo"
+          class="mb-4 text-center text-lg font-semibold text-red-700"
+        ></div>
+        <form id="bloodTestForm" class="space-y-4">
+          <input type="hidden" id="donorid" name="donorid" />
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium text-gray-700">HIV</label
+              ><select name="hiv" class="w-full rounded">
+                <option value="true">Negative</option>
+                <option value="false">Positive</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700"
+                >Hepatitis B</label
+              ><select name="hepatitis_b" class="w-full rounded">
+                <option value="true">Negative</option>
+                <option value="false">Positive</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700"
+                >Hepatitis C</label
+              ><select name="hepatitis_c" class="w-full rounded">
+                <option value="true">Negative</option>
+                <option value="false">Positive</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700"
+                >Syphilis</label
+              ><select name="syphilis" class="w-full rounded">
+                <option value="true">Negative</option>
+                <option value="false">Positive</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700"
+                >Malaria</label
+              ><select name="malaria" class="w-full rounded">
+                <option value="true">Negative</option>
+                <option value="false">Positive</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700">HTLV</label
+              ><select name="htlv" class="w-full rounded">
+                <option value="true">Negative</option>
+                <option value="false">Positive</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700"
+                >West Nile Virus</label
+              ><select name="west_nile" class="w-full rounded">
+                <option value="true">Negative</option>
+                <option value="false">Positive</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700">Zika</label
+              ><select name="zika" class="w-full rounded">
+                <option value="true">Negative</option>
+                <option value="false">Positive</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700"
+                >Chagas</label
+              ><select name="chagas" class="w-full rounded">
+                <option value="true">Negative</option>
+                <option value="false">Positive</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700"
+                >Bacterial Contamination</label
+              ><select name="bacterial_contamination" class="w-full rounded">
+                <option value="true">Negative</option>
+                <option value="false">Positive</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700"
+                >Red Cell Antigens</label
+              ><select name="red_cell_antigens" class="w-full rounded">
+                <option value="true">Negative</option>
+                <option value="false">Positive</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700"
+                >Platelet Antibodies</label
+              ><select name="platelet_antibodies" class="w-full rounded">
+                <option value="true">Negative</option>
+                <option value="false">Positive</option>
+              </select>
+            </div>
+          </div>
+          <button
+            type="submit"
+            class="w-full py-3 bg-red-600 hover:bg-red-700 text-white font-bold rounded-lg shadow-md transition"
+          >
+            Save Results
+          </button>
+        </form>
+        <div
+          id="successMsg"
+          class="hidden mt-6 text-green-600 text-center font-semibold"
+        ></div>
+      </div>
+    </main>
+    <script>
+      async function fetchPendingDonors() {
+        const res = await fetch("/api/pending-donors");
+        const data = await res.json();
+        const select = document.getElementById("donorSelect");
+        select.innerHTML = '<option value="">Select a donor...</option>';
+        data.forEach((donor) => {
+          select.innerHTML += `<option value="${donor.donorid}">${donor.name} (${donor.email}) - ${donor.bloodgroup}, ${donor.donationtype}, ${donor.weight}kg [Donor ID: ${donor.donorid}]</option>`;
+        });
+      }
+      document.addEventListener("DOMContentLoaded", () => {
+        // Remove donor dropdown if present
+        const donorSelect = document.getElementById("donorSelect");
+        if (donorSelect) donorSelect.remove();
+        const donoridFromQuery =
+          getQueryParam("donorid") || getQueryParam("userid");
+        if (donoridFromQuery) {
+          fetch(`/api/user-info?donorid=${donoridFromQuery}`)
+            .then((res) => res.json())
+            .then((user) => {
+              document.getElementById(
+                "selectedUserInfo"
+              ).textContent = `${user.name} (${user.email})`;
+              // 💥 Set the hidden input
+              document.getElementById("donorid").value =
+                user.donorid ?? donoridFromQuery;
+            });
+        } else {
+          // 🚨 Fallback if donorid wasn't passed (maybe for testing or direct open)
+          alert(
+            "❌ Donor ID missing from URL. Please go back and select a donor."
+          );
+        }
+      });
+      document
+        .getElementById("bloodTestForm")
+        .addEventListener("submit", async function (e) {
+          e.preventDefault();
+          const formData = new FormData(this);
+          const donoridRaw = formData.get("donorid");
+          console.log(
+            "🔍 donorid field in DOM:",
+            document.getElementById("donorid").value
+          );
+
+          console.log("🔍 donorid value from hidden field:", donoridRaw);
+
+          const donorid = parseInt(donoridRaw);
+          const testdate = new Date().toISOString().split("T")[0];
+          const tests = [
+            { key: "hiv", label: "HIV" },
+            { key: "hepatitis_b", label: "Hepatitis B" },
+            { key: "hepatitis_c", label: "Hepatitis C" },
+            { key: "syphilis", label: "Syphilis" },
+            { key: "malaria", label: "Malaria" },
+            { key: "htlv", label: "HTLV" },
+            { key: "west_nile", label: "West Nile Virus" },
+            { key: "zika", label: "Zika" },
+            { key: "chagas", label: "Chagas" },
+            {
+              key: "bacterial_contamination",
+              label: "Bacterial Contamination",
+            },
+            { key: "red_cell_antigens", label: "Red Cell Antigens" },
+            { key: "platelet_antibodies", label: "Platelet Antibodies" },
+          ];
+
+          let allSuccess = true;
+          for (const test of tests) {
+            const value = formData.get(test.key);
+            const resultstatus = value === "true" ? "Negative" : "Positive";
+            const res = await fetch("/api/bloodtest", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                donorid,
+                testname: test.label,
+                resultstatus,
+                testdate,
+                approved: "pending",
+              }),
+            });
+            if (!res.ok) allSuccess = false;
+          }
+          if (allSuccess) {
+            window.location.href =
+              "admin_dashboard.html?msg=Blood test results saved. Please approve the user.";
+          } else {
+            alert("Error saving results.");
+          }
+        });
+      function getQueryParam(name) {
+        const url = new URL(window.location.href);
+        return url.searchParams.get(name);
+      }
+    </script>
+  </body>
+</html>

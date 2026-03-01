@@ -1,0 +1,114 @@
+<!-- After successful login, redirect the user to this dashboard page -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Donor Dashboard</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-red-50 min-h-screen flex flex-col">
+  <!-- Header -->
+  <header class="bg-gradient-to-r from-red-900 to-red-700 text-white flex items-center px-6 py-6">
+    <img src="logo.jpg" alt="Logo" class="w-12 h-12 rounded-full mr-4 shadow-lg object-cover" />
+    <h3 class="text-2xl font-bold tracking-tight mb-0">Donor Dashboard</h3>
+  </header>
+
+  <!-- Navigation -->
+  <nav class="bg-white shadow flex justify-between items-center px-6 py-3">
+    <a href="index.html" class="text-red-700 font-bold text-lg hover:underline">Home</a>
+    <a href="logout.html" class="text-red-700 font-semibold px-4 py-2 rounded-lg border border-red-500 hover:bg-red-50 transition">Logout</a>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="container mx-auto px-4 my-10 flex-1">
+    <div class="max-w-4xl mx-auto bg-white rounded-2xl shadow-lg p-8 border-l-4 border-red-700">
+      <h4 class="mb-6 text-2xl font-bold text-red-700 text-center">My Blood Test Results</h4>
+      <div id="bloodTestTableContainer"></div>
+      <div class="flex flex-col items-center gap-4 mt-8">
+        <a href="appointment.html" id="bookApptBtn" class="w-full max-w-xs py-3 bg-red-600 hover:bg-red-700 text-white font-bold rounded-lg shadow-md text-center transition">Book Appointment</a>
+        <a href="history.html" class="w-full max-w-xs py-3 bg-gray-200 hover:bg-gray-300 text-red-700 font-bold rounded-lg shadow-md text-center transition">View Donation History</a>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white text-gray-600 text-center py-4 mt-auto shadow-inner">
+    &copy; 2025 Blood Donation System. All rights reserved.
+  </footer>
+
+  <script>
+    const testFields = [
+      { key: 'hiv', label: 'HIV' },
+      { key: 'hepatitis_b', label: 'Hepatitis B' },
+      { key: 'hepatitis_c', label: 'Hepatitis C' },
+      { key: 'syphilis', label: 'Syphilis' },
+      { key: 'malaria', label: 'Malaria' },
+      { key: 'htlv', label: 'HTLV' },
+      { key: 'west_nile', label: 'West Nile Virus' },
+      { key: 'zika', label: 'Zika' },
+      { key: 'chagas', label: 'Chagas' },
+      { key: 'bacterial_contamination', label: 'Bacterial Contamination' },
+      { key: 'red_cell_antigens', label: 'Red Cell Antigens' },
+      { key: 'platelet_antibodies', label: 'Platelet Antibodies' }
+    ];
+    let userEmail = localStorage.getItem('userEmail');
+    async function checkApprovalAndFetch() {
+      if (!userEmail) {
+        userEmail = prompt('Enter your email to view your results:');
+        if (userEmail) localStorage.setItem('userEmail', userEmail);
+      }
+      // Check approval status
+      const infoRes = await fetch(`/api/appointment-info?email=${encodeURIComponent(userEmail)}`);
+      if (infoRes.ok) {
+        const info = await infoRes.json();
+        const bookSection = document.getElementById('bookSection');
+        if (!info.approved || info.approved !== 'approved') {
+          bookSection.innerHTML = '<div class="text-yellow-600 font-semibold">You cannot book an appointment until all your blood tests are approved by admin.</div>';
+          fetchMyTests();
+          return;
+        }
+        // Check last donation date for 8-week rule
+        if (info.approved === 'approved') {
+          const historyRes = await fetch(`/api/donation-history?email=${encodeURIComponent(userEmail)}`);
+          const history = await historyRes.json();
+          let canBook = true;
+          if (history.length > 0) {
+            const lastDate = new Date(history[0].appointment_date);
+            const now = new Date();
+            const diffDays = (now - lastDate) / (1000 * 60 * 60 * 24);
+            if (diffDays < 56) {
+              canBook = false;
+              bookSection.innerHTML = `<div class="text-yellow-600 font-semibold">You can only donate once every 8 weeks. Last donation: ${lastDate.toLocaleDateString()}</div>`;
+            }
+          }
+          if (canBook) {
+            bookSection.innerHTML = `<a href="appointment.html" class="bg-red-600 hover:bg-red-700 text-white font-bold px-6 py-3 rounded-lg shadow transition">Book Appointment</a>`;
+          }
+        }
+      }
+      fetchMyTests();
+    }
+    async function fetchMyTests() {
+      const res = await fetch(`/api/my-bloodtests?email=${encodeURIComponent(userEmail)}`);
+      const data = await res.json();
+      renderBloodTestTable(data);
+    }
+    function renderBloodTestTable(data) {
+      const container = document.getElementById('bloodTestTableContainer');
+      if (!data || data.length === 0) {
+        container.innerHTML = '<div class="text-center text-gray-500">No blood test results found.</div>';
+        return;
+      }
+      let html = '<table class="min-w-full divide-y divide-gray-200"><thead><tr><th class="px-4 py-2">Test Date</th><th class="px-4 py-2">Status</th><th class="px-4 py-2">Failed Tests</th></tr></thead><tbody>';
+      data.forEach(row => {
+        html += `<tr><td class="px-4 py-2">${row.testdate || ''}</td><td class="px-4 py-2">${row.approved || ''}</td><td class="px-4 py-2">${row.resultstatus === 'Positive' ? row.testname : '-'}</td></tr>`;
+      });
+      html += '</tbody></table>';
+      container.innerHTML = html;
+    }
+    checkApprovalAndFetch();
+  </script>
+</body>
+</html> 

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Request Blood – CrimsonCore</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+
+  <body class="bg-red-50 text-gray-800 font-sans">
+    <header class="bg-red-800 text-white p-4 flex items-center justify-between">
+      <h2 class="text-xl font-semibold">Request Blood</h2>
+      <a href="hospital-dashboard.html" class="text-white underline"
+        >Back to Dashboard</a
+      >
+    </header>
+
+    <main class="max-w-xl mx-auto p-6 bg-white shadow-md mt-8 rounded-lg">
+      <form id="requestForm" class="space-y-4">
+        <div>
+          <label class="block mb-1 font-medium">Blood Type</label>
+          <select
+            id="bloodType"
+            required
+            class="w-full border px-3 py-2 rounded"
+          >
+            <option value="" disabled selected>Select blood type</option>
+            <option>A+</option>
+            <option>A-</option>
+            <option>B+</option>
+            <option>B-</option>
+            <option>AB+</option>
+            <option>AB-</option>
+            <option>O+</option>
+            <option>O-</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block mb-1 font-medium">Component</label>
+          <select
+            id="component"
+            required
+            class="w-full border px-3 py-2 rounded"
+          >
+            <option value="" disabled selected>Select component</option>
+            <option>Whole Blood</option>
+            <option>Plasma</option>
+            <option>Platelets</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block mb-1 font-medium">Quantity (in mL)</label>
+          <input
+            type="number"
+            id="units"
+            required
+            class="w-full border px-3 py-2 rounded"
+          />
+          <p class="text-xs text-gray-500 mt-1">
+            Enter quantity in milliliters (e.g., 250)
+          </p>
+        </div>
+
+        <div id="alternateHospitals" class="hidden">
+          <label class="block mb-1 font-medium"
+            >Select Alternate Hospital (Same Branch)</label
+          >
+          <select
+            id="alternateHospital"
+            class="w-full border px-3 py-2 rounded"
+          ></select>
+        </div>
+
+        <div id="message" class="text-sm mt-2 text-gray-600"></div>
+
+        <button
+          type="submit"
+          class="w-full bg-red-700 text-white py-2 rounded hover:bg-red-800"
+        >
+          Submit Request
+        </button>
+      </form>
+    </main>
+    <script>
+      let formSubmitted = false;
+
+      document
+        .getElementById("requestForm")
+        .addEventListener("submit", async function (e) {
+          e.preventDefault();
+
+          const bloodType = document.getElementById("bloodType").value;
+          const component = document.getElementById("component").value;
+          const units = parseInt(document.getElementById("units").value);
+          const hospitalId = localStorage.getItem("hospitalId"); // Must be stored at login
+
+          try {
+            // Step 1: Check local inventory
+            const params = new URLSearchParams({
+              hospital_id: hospitalId,
+              blood_type: bloodType,
+              component: component,
+              units: units,
+            });
+
+            const res = await fetch(
+              `/api/fetchinventory/check?${params.toString()}`
+            );
+            const data = await res.json();
+
+            if (data.available) {
+              // If available, submit request
+              await fetch("http://localhost:5000/api/requests", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  rec_hospital_id: hospitalId,
+                  blood_type: bloodType,
+                  component_needed: component,
+                  quantity_required: units,
+                }),
+              });
+
+              document.getElementById("message").innerText =
+                "✅ Request submitted successfully using your own hospital's inventory.";
+            } else {
+              alert(
+                "❌ Not enough blood available in your hospital's inventory."
+              );
+              document.getElementById("message").innerText = "";
+            }
+          } catch (error) {
+            console.error("Request error:", error);
+            alert("⚠️ Something went wrong. Try again later.");
+          }
+        });
+    </script>
+  </body>
+</html>
